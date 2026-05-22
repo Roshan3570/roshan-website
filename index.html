@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Welcome to My Website</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #faf9f6; color: #1a1a1a; overflow-x: hidden; }
+
+    /* Header */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 6%; border-bottom: 1px solid #e8e5de;
+      background: #faf9f6; position: sticky; top: 0; z-index: 10;
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; letter-spacing: -0.5px; }
+    nav a { text-decoration: none; color: #666; font-size: 14px; font-weight: 500; margin-left: 28px; transition: color 0.2s; }
+    nav a:hover { color: #1a1a1a; }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: 1fr 1fr; min-height: 88vh; align-items: center; }
+    .hero-left { padding: 60px 6%; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+      color: #888; font-weight: 500; margin-bottom: 24px;
+    }
+    .eyebrow::before { content: ''; width: 28px; height: 1px; background: #888; }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 5vw, 5.2rem);
+      font-weight: 900; line-height: 1.08; letter-spacing: -2px;
+      color: #1a1a1a; margin-bottom: 24px;
+    }
+    h1 em { font-style: italic; color: #c0a060; }
+    .hero-desc { font-size: 1.05rem; color: #666; line-height: 1.75; max-width: 400px; margin-bottom: 38px; font-weight: 300; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 14px 30px; border-radius: 4px; font-size: 14px; font-weight: 500;
+      cursor: pointer; text-decoration: none; transition: all 0.22s;
+      font-family: 'Inter', sans-serif; display: inline-flex; align-items: center; gap: 8px; border: none;
+    }
+    .btn-dark { background: #1a1a1a; color: #faf9f6; }
+    .btn-dark:hover { background: #333; transform: translateY(-2px); }
+    .btn-light { background: transparent; border: 1px solid #d0ccc4; color: #1a1a1a; }
+    .btn-light:hover { border-color: #999; transform: translateY(-2px); }
+
+    /* Hero right */
+    .hero-right { position: relative; height: 88vh; background: #f0ede6; overflow: hidden; }
+    .hero-img-main { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(15%); }
+    .hero-tag {
+      position: absolute; bottom: 36px; left: -20px;
+      background: #faf9f6; padding: 18px 22px; border-radius: 6px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12); min-width: 180px;
+    }
+    .hero-tag .num { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: #c0a060; line-height: 1; }
+    .hero-tag .label { font-size: 12px; color: #888; margin-top: 4px; font-weight: 500; }
+
+    /* About */
+    .about {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+      padding: 90px 6%; max-width: 1200px; margin: 0 auto;
+      align-items: center; border-top: 1px solid #e8e5de;
+    }
+    .about-imgs { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 200px 200px; gap: 12px; }
+    .about-imgs img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 6px;
+      display: block; filter: grayscale(15%); transition: filter 0.3s, transform 0.3s;
+    }
+    .about-imgs img:hover { filter: grayscale(0%); transform: scale(1.02); }
+    .about-imgs img:first-child { grid-row: span 2; }
+    .about-text .section-label {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 3px;
+      color: #888; font-weight: 500; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .about-text .section-label::before { content: ''; width: 24px; height: 1px; background: #888; }
+    .about-text h2 {
+      font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 900; letter-spacing: -1px; line-height: 1.15; margin-bottom: 20px;
+    }
+    .about-text p { color: #666; line-height: 1.8; font-size: 0.98rem; font-weight: 300; margin-bottom: 14px; }
+
+    /* Skill pills */
+    .skill-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+    .pill { padding: 6px 16px; border-radius: 40px; font-size: 12px; font-weight: 500; border: 1px solid; }
+    .pill-html { background:#fff4e0; color:#92400e; border-color:#f5c77a; }
+    .pill-css  { background:#e0f0ff; color:#1e40af; border-color:#7ab8f5; }
+    .pill-js   { background:#fffde0; color:#78350f; border-color:#f5e07a; }
+
+    /* Links */
+    .links-row {
+      padding: 60px 6%; border-top: 1px solid #e8e5de;
+      display: flex; align-items: center; gap: 24px; flex-wrap: wrap; background: #f3f0e9;
+    }
+    .links-row span { font-size: 14px; color: #888; font-weight: 500; }
+    .link-card {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 22px; background: #faf9f6; border: 1px solid #e0ddd6;
+      border-radius: 6px; text-decoration: none; color: #1a1a1a;
+      font-size: 14px; font-weight: 500; transition: all 0.2s;
+    }
+    .link-card:hover { border-color: #c0a060; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .link-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Footer */
+    footer {
+      padding: 32px 6%; border-top: 1px solid #e8e5de;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; color: #aaa; flex-wrap: wrap; gap: 10px;
+    }
+    footer strong { color: #555; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: #1a1a1a; color: #faf9f6;
+      padding: 16px 24px; border-radius: 8px; font-size: 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      display: flex; align-items: center; gap: 10px;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s cubic-bezier(.34,1.56,.64,1); z-index: 99;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: #c0a060; flex-shrink: 0; }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { height: 280px; }
+      .about { grid-template-columns: 1fr; gap: 36px; }
+      .about-imgs { grid-template-rows: 160px 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MyWebsite.</div>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#links">Links</a>
+    <a href="#about" onclick="showToast()">Contact</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="hero-left">
+    <div class="eyebrow">Personal Portfolio</div>
+    <h1>Welcome<br>to My<br><em>Website.</em></h1>
+    <p class="hero-desc">Hi! I am learning web development — building pages with HTML, CSS, and JavaScript one step at a time.</p>
+    <div class="hero-btns">
+      <a href="#about" class="btn btn-dark">About Me →</a>
+      <a href="#links" class="btn btn-light">Explore Links</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img class="hero-img-main"
+      src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop"
+      alt="Coding workspace"/>
+    <div class="hero-tag">
+      <div class="num">3</div>
+      <div class="label">Skills Learning</div>
+    </div>
+  </div>
+</div>
+
+<section class="about" id="about">
+  <div class="about-imgs">
+    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop" alt="Laptop with code"/>
+    <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=400&auto=format&fit=crop" alt="Design workspace"/>
+    <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&auto=format&fit=crop" alt="More code"/>
+  </div>
+  <div class="about-text">
+    <div class="section-label">About Me</div>
+    <h2>I Build Things<br>for the Web.</h2>
+    <p>I'm a beginner web developer on a journey to master the building blocks of the internet. Every line of code is a new discovery.</p>
+    <p>Currently focused on the three core technologies that power every website you've ever visited.</p>
+    <div class="skill-pills">
+      <span class="pill pill-html">HTML — Structure</span>
+      <span class="pill pill-css">CSS — Style</span>
+      <span class="pill pill-js">JavaScript — Logic</span>
+    </div>
+    <button class="btn btn-dark" onclick="showToast()">Say Hello 👋</button>
+  </div>
+</section>
+
+<div class="links-row" id="links">
+  <span>Useful Links →</span>
+  <a class="link-card" href="https://www.google.com" target="_blank">
+    <span class="link-dot" style="background:#4285f4"></span> Google
+  </a>
+  <a class="link-card" href="https://developer.mozilla.org" target="_blank">
+    <span class="link-dot" style="background:#ff7139"></span> MDN Web Docs
+  </a>
+  <a class="link-card" href="https://www.w3schools.com" target="_blank">
+    <span class="link-dot" style="background:#04aa6d"></span> W3Schools
+  </a>
+  <a class="link-card" href="https://codepen.io" target="_blank">
+    <span class="link-dot" style="background:#ae63e4"></span> CodePen
+  </a>
+</div>
+
+<footer>
+  <span>Built with ❤️ using <strong>HTML</strong>, <strong>CSS</strong> & <strong>JavaScript</strong></span>
+  <span>© 2025 MyWebsite. All rights reserved.</span>
+</footer>
+
+<div class="toast" id="toast">
+  <span class="toast-dot"></span>
+  Hello! Thanks for visiting my website 👋
+</div>
+
+<script>
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
