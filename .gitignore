@@ -1,0 +1,44 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Editor Files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.atom/
+.project
+.classpath
+*.c9/
+
+# IDE specific files
+.vim/
+.emacs.d/
+
+# Node modules (for future use)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Build and Distribution
+dist/
+build/
+*.min.js
+*.min.css
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+.cache/
