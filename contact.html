@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Form with Validation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal:   #0d6e6e;
+      --teal2:  #1a9b9b;
+      --mint:   #c8f0e8;
+      --cream:  #f6f4ef;
+      --ink:    #1a1a2e;
+      --slate:  #4a5568;
+      --red:    #e53e3e;
+      --green:  #38a169;
+      --radius: 14px;
+      --shadow: 0 8px 32px rgba(13,110,110,.13);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, var(--teal) 0%, #0a4a4a 100%);
+      color: #fff;
+      padding: 56px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 80% 20%, rgba(26,155,155,.35) 0%, transparent 60%),
+        radial-gradient(ellipse at 20% 80%, rgba(200,240,232,.12) 0%, transparent 50%);
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      position: relative;
+    }
+    header p {
+      margin-top: 10px;
+      font-size: 1.05rem;
+      opacity: .8;
+      position: relative;
+    }
+
+    /* NAV TABS */
+    #main-nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 20px 16px;
+      background: #fff;
+      border-bottom: 2px solid var(--mint);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(0,0,0,.06);
+    }
+    #main-nav button {
+      font-family: 'Syne', sans-serif;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 2px solid var(--teal);
+      color: var(--teal);
+      border-radius: 999px;
+      padding: 8px 20px;
+      cursor: pointer;
+      transition: all .22s ease;
+    }
+    #main-nav button:hover,
+    #main-nav button.active {
+      background: var(--teal);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(13,110,110,.3);
+    }
+
+    /* SECTIONS */
+    .section { display: none; padding: 48px 16px 64px; max-width: 860px; margin: 0 auto; }
+    .section.active { display: block; animation: fadeUp .4s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      color: var(--slate);
+      font-size: .95rem;
+      margin-bottom: 32px;
+    }
+
+    /* CARD */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+    }
+
+    /* CONTACT FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--slate);
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .97rem;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      outline: none;
+      transition: border .2s, box-shadow .2s;
+      background: var(--cream);
+      color: var(--ink);
+      resize: vertical;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--teal2);
+      box-shadow: 0 0 0 3px rgba(26,155,155,.15);
+      background: #fff;
+    }
+    .form-group input.error,
+    .form-group textarea.error,
+    .form-group select.error { border-color: var(--red); }
+    .form-group input.valid,
+    .form-group textarea.valid,
+    .form-group select.valid { border-color: var(--green); }
+
+    .err-msg {
+      font-size: .77rem;
+      color: var(--red);
+      min-height: 16px;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--teal), var(--teal2));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 36px;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 18px rgba(13,110,110,.35);
+    }
+    .btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(13,110,110,.4); }
+    .btn-primary:active { transform: scale(.97); }
+
+    .success-toast {
+      display: none;
+      background: #f0fff4;
+      border: 1.5px solid var(--green);
+      color: var(--green);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-weight: 600;
+      margin-top: 16px;
+      font-size: .93rem;
+      text-align: center;
+    }
+    .success-toast.show { display: block; animation: fadeUp .3s ease; }
+
+    /* RESPONSIVE LAYOUT DEMO */
+    .preview-btns {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .preview-btn {
+      font-family: 'Syne', sans-serif;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      padding: 7px 18px;
+      border: 2px solid var(--teal);
+      background: transparent;
+      color: var(--teal);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .preview-btn.active,
+    .preview-btn:hover { background: var(--teal); color: #fff; }
+
+    #layout-preview { transition: max-width .3s ease; margin: 0 auto; }
+
+    .demo-page {
+      border: 2px solid var(--mint);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: .88rem;
+    }
+    .demo-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--teal);
+      color: #fff;
+      padding: 14px 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .demo-nav .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; }
+    .demo-nav-links { display: flex; gap: 18px; }
+    .demo-nav-links a { color: rgba(255,255,255,.85); text-decoration: none; font-weight: 500; transition: color .2s; }
+    .demo-nav-links a:hover { color: #fff; }
+
+    .demo-content {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+    }
+    .demo-hero {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--mint), #e0f7f0);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .demo-hero h2 { font-family: 'Syne', sans-serif; font-size: 1.3rem; color: var(--teal); }
+    .demo-hero p  { color: var(--slate); font-size: .87rem; }
+
+    .demo-sidebar {
+      background: #f8fffe;
+      padding: 20px;
+      border-right: 1.5px solid var(--mint);
+    }
+    .demo-sidebar h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 12px;
+    }
+    .demo-sidebar ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .demo-sidebar ul li {
+      background: var(--mint);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .82rem;
+      color: var(--teal);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .demo-sidebar ul li:hover { background: #a8e6d8; }
+
+    .demo-main {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 14px;
+      align-content: start;
+    }
+    .demo-card {
+      background: #fff;
+      border: 1.5px solid var(--mint);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: .83rem;
+    }
+    .demo-card .dc-title { font-weight: 700; color: var(--teal); margin-bottom: 4px; font-size: .88rem; }
+    .demo-card .dc-text  { color: var(--slate); }
+
+    .demo-footer {
+      grid-column: 1 / -1;
+      background: var(--ink);
+      color: rgba(255,255,255,.6);
+      padding: 14px 24px;
+      font-size: .78rem;
+      text-align: center;
+    }
+
+    #layout-preview.mobile .demo-content    { grid-template-columns: 1fr; }
+    #layout-preview.mobile .demo-sidebar    { border-right: none; border-bottom: 1.5px solid var(--mint); }
+    #layout-preview.mobile .demo-sidebar ul { flex-direction: row; flex-wrap: wrap; }
+    #layout-preview.mobile .demo-nav-links  { display: none; }
+
+    .resize-note {
+      font-size: .8rem;
+      color: var(--slate);
+      margin-top: 14px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* TO-DO LIST */
+    .todo-input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .todo-input-row input {
+      flex: 1;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .97rem;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      outline: none;
+      background: var(--cream);
+      color: var(--ink);
+      transition: border .2s, box-shadow .2s;
+      min-width: 180px;
+    }
+    .todo-input-row input:focus {
+      border-color: var(--teal2);
+      box-shadow: 0 0 0 3px rgba(26,155,155,.15);
+      background: #fff;
+    }
+    .todo-input-row select {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem;
+      padding: 12px 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      outline: none;
+      background: var(--cream);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .todo-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+      background: transparent;
+      color: var(--slate);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    #todo-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1.5px solid #e8f0fe;
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: box-shadow .2s, transform .2s;
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-18px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .todo-item:hover { box-shadow: 0 4px 16px rgba(13,110,110,.1); transform: translateX(3px); }
+    .todo-item.done  { opacity: .55; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: var(--slate); }
+
+    .todo-check {
+      width: 22px; height: 22px;
+      border: 2px solid var(--teal2);
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s;
+      background: transparent;
+    }
+    .todo-item.done .todo-check { background: var(--teal); border-color: var(--teal); }
+    .todo-check-svg { display: none; }
+    .todo-item.done .todo-check-svg { display: block; }
+
+    .todo-text { flex: 1; font-size: .95rem; }
+
+    .todo-priority {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .priority-high   { background: #fff0f0; color: #c53030; }
+    .priority-medium { background: #fffbeb; color: #b7791f; }
+    .priority-low    { background: #f0fff4; color: #276749; }
+
+    .todo-del {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #a0aec0;
+      font-size: 1.1rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: color .2s, background .2s;
+      line-height: 1;
+    }
+    .todo-del:hover { color: var(--red); background: #fff0f0; }
+
+    .todo-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--mint);
+      font-size: .82rem;
+      color: var(--slate);
+    }
+    .clear-done {
+      font-size: .78rem;
+      color: var(--red);
+      background: none;
+      border: 1.5px solid var(--red);
+      border-radius: 999px;
+      padding: 4px 13px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all .2s;
+    }
+    .clear-done:hover { background: var(--red); color: #fff; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--slate); }
+    .empty-state .big { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-state p    { font-size: .9rem; }
+
+    /* RESPONSIVE MEDIA QUERIES */
+    @media (max-width: 768px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .card { padding: 20px; }
+      .todo-input-row { flex-direction: column; }
+      .todo-input-row input { min-width: unset; }
+    }
+    @media (max-width: 480px) {
+      .section { padding: 32px 12px 48px; }
+      .section-title { font-size: 1.3rem; }
+      #main-nav button { font-size: .73rem; padding: 7px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <h1>Contact Form with Validation</h1>
+    <p>Responsive Layout · Dynamic To-Do List</p>
+  </header>
+
+  <!-- NAV TABS -->
+  <nav id="main-nav">
+    <button class="active" onclick="showSection('contact', this)">① Contact Form</button>
+    <button onclick="showSection('layout', this)">② Responsive Layout</button>
+    <button onclick="showSection('todo', this)">③ To-Do List</button>
+  </nav>
+
+  <!-- SECTION 1 : CONTACT FORM + VALIDATION -->
+  <section id="contact" class="section active">
+    <h2 class="section-title">Contact Form with Validation</h2>
+    <p class="section-sub">HTML/CSS form with real-time JavaScript validation</p>
+    <div class="card">
+      <form id="contactForm" novalidate>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="fname">First Name *</label>
+            <input type="text" id="fname" placeholder="John"/>
+            <span class="err-msg" id="err-fname"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="lname">Last Name *</label>
+            <input type="text" id="lname" placeholder="Doe"/>
+            <span class="err-msg" id="err-lname"></span>
+          </div>
+
+          <div class="form-group full">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" placeholder="john@example.com"/>
+            <span class="err-msg" id="err-email"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="+91 98765 43210"/>
+            <span class="err-msg" id="err-phone"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="subject">Subject *</label>
+            <select id="subject">
+              <option value="">-- Select a topic --</option>
+              <option>General Enquiry</option>
+              <option>Technical Support</option>
+              <option>Partnership</option>
+              <option>Internship</option>
+            </select>
+            <span class="err-msg" id="err-subject"></span>
+          </div>
+
+          <div class="form-group full">
+            <label for="message">Message *</label>
+            <textarea id="message" rows="5" placeholder="Write your message here…"></textarea>
+            <span class="err-msg" id="err-message"></span>
+          </div>
+
+          <div class="form-group full" style="margin-top:8px;">
+            <button type="submit" class="btn-primary">Send Message →</button>
+          </div>
+
+        </div>
+      </form>
+      <div class="success-toast" id="successToast">
+        ✅ Your message was sent successfully! We'll get back to you soon.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 : RESPONSIVE LAYOUT -->
+  <section id="layout" class="section">
+    <h2 class="section-title">Responsive Layout</h2>
+    <p class="section-sub">Flexbox navigation + CSS Grid content area with responsive preview</p>
+    <div class="card">
+      <div class="preview-btns">
+        <button class="preview-btn active" onclick="setPreview('desktop', this)">🖥 Desktop</button>
+        <button class="preview-btn" onclick="setPreview('tablet', this)">📱 Tablet</button>
+        <button class="preview-btn" onclick="setPreview('mobile', this)">📲 Mobile</button>
+      </div>
+
+      <div id="layout-preview" class="demo-page">
+        <nav class="demo-nav">
+          <span class="logo-text">⬡ ApexPlanet</span>
+          <div class="demo-nav-links">
+            <a href="#">Home</a>
+            <a href="#">About</a>
+            <a href="#">Services</a>
+            <a href="#">Blog</a>
+            <a href="#">Contact</a>
+          </div>
+        </nav>
+        <div class="demo-content">
+          <div class="demo-hero">
+            <h2>Welcome to Our Platform</h2>
+            <p>A modern, responsive layout built with Flexbox (navbar) and CSS Grid (content). Toggle above to preview breakpoints.</p>
+          </div>
+          <aside class="demo-sidebar">
+            <h4>Categories</h4>
+            <ul>
+              <li>Design</li>
+              <li>Development</li>
+              <li>Marketing</li>
+              <li>Analytics</li>
+            </ul>
+          </aside>
+          <main class="demo-main">
+            <div class="demo-card"><div class="dc-title">Project Alpha</div><div class="dc-text">UI Redesign</div></div>
+            <div class="demo-card"><div class="dc-title">API Gateway</div><div class="dc-text">Backend service</div></div>
+            <div class="demo-card"><div class="dc-title">Dashboard</div><div class="dc-text">Analytics view</div></div>
+            <div class="demo-card"><div class="dc-title">Mobile App</div><div class="dc-text">React Native</div></div>
+            <div class="demo-card"><div class="dc-title">SEO Audit</div><div class="dc-text">Performance</div></div>
+            <div class="demo-card"><div class="dc-title">CMS Setup</div><div class="dc-text">Content tools</div></div>
+          </main>
+          <footer class="demo-footer">© 2025 ApexPlanet Software Pvt Ltd</footer>
+        </div>
+      </div>
+      <p class="resize-note">Toggle above to simulate different screen sizes</p>
+    </div>
+  </section>
+
+  <!-- SECTION 3 : TO-DO LIST -->
+  <section id="todo" class="section">
+    <h2 class="section-title">Dynamic To-Do List</h2>
+    <p class="section-sub">DOM manipulation — add, complete, filter &amp; delete tasks</p>
+    <div class="card">
+      <div class="todo-input-row">
+        <input type="text" id="todoInput" placeholder="Add a new task…" maxlength="120"/>
+        <select id="todoPriority">
+          <option value="low">🟢 Low</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="high">🔴 High</option>
+        </select>
+        <button class="btn-primary" onclick="addTodo()" style="padding:12px 22px;white-space:nowrap;">+ Add</button>
+      </div>
+      <div class="todo-filters">
+        <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('active', this)">Active</button>
+        <button class="filter-btn" onclick="setFilter('done', this)">Completed</button>
+        <button class="filter-btn" onclick="setFilter('high', this)">🔴 High</button>
+      </div>
+      <div id="todo-list"></div>
+      <div class="todo-stats">
+        <span id="todo-count">0 tasks remaining</span>
+        <button class="clear-done" onclick="clearDone()">Clear Completed</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ── NAV ── */
+    function showSection(id, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    /* ── FORM VALIDATION ── */
+    const rules = {
+      fname:   { required: true,  minLen: 2,   label: 'First name' },
+      lname:   { required: true,  minLen: 2,   label: 'Last name'  },
+      email:   { required: true,  email: true, label: 'Email'      },
+      phone:   { required: false, phone: true, label: 'Phone'      },
+      subject: { required: true,               label: 'Subject'    },
+      message: { required: true,  minLen: 10,  label: 'Message'    },
+    };
+
+    function validate(id) {
+      const el  = document.getElementById(id);
+      const r   = rules[id];
+      const val = el.value.trim();
+      let   msg = '';
+
+      if (r.required && !val)
+        msg = `${r.label} is required.`;
+      else if (val && r.minLen && val.length < r.minLen)
+        msg = `${r.label} must be at least ${r.minLen} characters.`;
+      else if (val && r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val))
+        msg = 'Please enter a valid email address.';
+      else if (val && r.phone && !/^[\d\s+\-()\[\]]{7,15}$/.test(val))
+        msg = 'Enter a valid phone number.';
+
+      const errEl = document.getElementById('err-' + id);
+      if (errEl) errEl.textContent = msg;
+      el.classList.toggle('error', !!msg);
+      el.classList.toggle('valid', !msg && !!val);
+      return !msg;
+    }
+
+    Object.keys(rules).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('blur',  () => validate(id));
+      el.addEventListener('input', () => validate(id));
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const allValid = Object.keys(rules).map(validate).every(Boolean);
+      if (allValid) {
+        this.reset();
+        Object.keys(rules).forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('valid', 'error');
+          const errEl = document.getElementById('err-' + id);
+          if (errEl) errEl.textContent = '';
+        });
+        const toast = document.getElementById('successToast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+      }
+    });
+
+    /* ── RESPONSIVE PREVIEW ── */
+    function setPreview(mode, btn) {
+      const el = document.getElementById('layout-preview');
+      document.querySelectorAll('.preview-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      el.classList.remove('mobile');
+      if (mode === 'desktop') el.style.maxWidth = '100%';
+      if (mode === 'tablet')  el.style.maxWidth = '640px';
+      if (mode === 'mobile') { el.style.maxWidth = '380px'; el.classList.add('mobile'); }
+    }
+
+    /* ── TO-DO LIST ── */
+    let todos  = [];
+    let filter = 'all';
+    let nextId = 1;
+
+    [
+      { text: 'Complete Task 2 for ApexPlanet', priority: 'high',   done: false },
+      { text: 'Review HTML semantics notes',    priority: 'medium', done: true  },
+      { text: 'Practice CSS Grid layouts',      priority: 'low',    done: false },
+    ].forEach(t => todos.push({ ...t, id: nextId++ }));
+
+    function addTodo() {
+      const input = document.getElementById('todoInput');
+      const prio  = document.getElementById('todoPriority').value;
+      const text  = input.value.trim();
+      if (!text) { input.focus(); return; }
+      todos.unshift({ id: nextId++, text, priority: prio, done: false });
+      input.value = '';
+      input.focus();
+      renderTodos();
+    }
+
+    function toggleTodo(id) {
+      const task = todos.find(t => t.id === id);
+      if (task) { task.done = !task.done; renderTodos(); }
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      renderTodos();
+    }
+
+    function clearDone() {
+      todos = todos.filter(t => !t.done);
+      renderTodos();
+    }
+
+    function setFilter(f, btn) {
+      filter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTodos();
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function renderTodos() {
+      const list = document.getElementById('todo-list');
+      const visible = todos.filter(t => {
+        if (filter === 'active') return !t.done;
+        if (filter === 'done')   return  t.done;
+        if (filter === 'high')   return  t.priority === 'high';
+        return true;
+      });
+
+      if (visible.length === 0) {
+        list.innerHTML = `<div class="empty-state">
+          <div class="big">📋</div>
+          <p>${filter === 'all' ? 'No tasks yet. Add one above!' : 'No tasks match this filter.'}</p>
+        </div>`;
+      } else {
+        list.innerHTML = visible.map(t => `
+          <div class="todo-item ${t.done ? 'done' : ''}">
+            <div class="todo-check" onclick="toggleTodo(${t.id})">
+              <svg class="todo-check-svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6L5 9L10 3" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="todo-text">${escHtml(t.text)}</span>
+            <span class="todo-priority priority-${t.priority}">${t.priority}</span>
+            <button class="todo-del" onclick="deleteTodo(${t.id})">✕</button>
+          </div>
+        `).join('');
+      }
+
+      const remaining = todos.filter(t => !t.done).length;
+      document.getElementById('todo-count').textContent =
+        `${remaining} task${remaining !== 1 ? 's' : ''} remaining`;
+    }
+
+    document.getElementById('todoInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    renderTodos();
+  </script>
+
+</body>
+</html>
